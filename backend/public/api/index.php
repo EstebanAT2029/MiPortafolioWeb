@@ -2,31 +2,50 @@
 
 declare(strict_types=1);
 
-// Configuración de respuestas JSON
 header('Content-Type: application/json; charset=utf-8');
 
-// Permitir solicitudes desde nuestro frontend
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Manejar solicitudes OPTIONS
+$origen = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+$origenesPermitidos = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://nexustartup.com',
+    'https://www.nexustartup.com'
+];
+
+if (in_array($origen, $origenesPermitidos, true)) {
+    header("Access-Control-Allow-Origin: {$origen}");
+    header('Vary: Origin');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
-// Respuesta estándar de la API
-$respuesta = [
-    'success' => true,
-    'mensaje' => 'MiPortfolio CMS API funcionando correctamente',
-    'version' => '1.0.0',
-    'sistema' => 'MiPortfolio CMS',
-    'codificacion' => 'UTF-8',
-    'fecha' => date('Y-m-d H:i:s')
-];
+try {
 
-echo json_encode(
-    $respuesta,
-    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT
-);
+    $conexion = require __DIR__ . '/../../config/database.php';
+
+    $metodo = $_SERVER['REQUEST_METHOD'];
+
+    $ruta = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+    $rutas = require __DIR__ . '/../../routes/api.php';
+
+    $rutas($conexion, $metodo, $ruta);
+
+} catch (Throwable $e) {
+
+    error_log('[MiPortfolio CMS API] ' . $e->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        'success' => false,
+        'mensaje' => 'Error interno del servidor.'
+    ], JSON_UNESCAPED_UNICODE);
+}
