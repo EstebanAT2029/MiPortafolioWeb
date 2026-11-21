@@ -26,3 +26,14 @@ Thumbs.db
 # Archivos temporales
 *.tmp
 *.cache
+# MiPortfolio CMS - backend
+backend/.env
+backend/config/database.local.php
+
+# Logs
+backend/storage/logs/*
+!backend/storage/logs/.gitkeep
+
+# Archivos subidos localmente
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
