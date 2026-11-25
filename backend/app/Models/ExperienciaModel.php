@@ -106,12 +106,12 @@ class ExperienciaModel
         $consulta->execute([
             ':empresa' => $datos['empresa'],
             ':cargo' => $datos['cargo'],
-            ':ubicacion' => $datos['ubicacion'],
-            ':descripcion' => $datos['descripcion'],
+            ':ubicacion' => $datos['ubicacion'] ?: null,
+            ':descripcion' => $datos['descripcion'] ?: null,
             ':fecha_inicio' => $datos['fecha_inicio'],
-            ':fecha_fin' => $datos['fecha_fin'],
-            ':actualmente_trabajando' => $datos['actualmente_trabajando'],
-            ':orden' => $datos['orden']
+            ':fecha_fin' => $datos['fecha_fin'] ?: null,
+            ':actualmente_trabajando' => !empty($datos['actualmente_trabajando']) ? 1 : 0,
+            ':orden' => (int) $datos['orden']
         ]);
 
         return (int) $this->conexion->lastInsertId();
@@ -140,15 +140,16 @@ class ExperienciaModel
         return $consulta->execute([
             ':empresa' => $datos['empresa'],
             ':cargo' => $datos['cargo'],
-            ':ubicacion' => $datos['ubicacion'],
-            ':descripcion' => $datos['descripcion'],
+            ':ubicacion' => $datos['ubicacion'] ?: null,
+            ':descripcion' => $datos['descripcion'] ?: null,
             ':fecha_inicio' => $datos['fecha_inicio'],
-            ':fecha_fin' => $datos['fecha_fin'],
-            ':actualmente_trabajando' => $datos['actualmente_trabajando'],
-            ':orden' => $datos['orden'],
+            ':fecha_fin' => $datos['fecha_fin'] ?: null,
+            ':actualmente_trabajando' => !empty($datos['actualmente_trabajando']) ? 1 : 0,
+            ':orden' => (int) $datos['orden'],
             ':id' => $id
         ]);
     }
+
     /**
      * Eliminar experiencia laboral de forma lógica
      */

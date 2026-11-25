@@ -2,24 +2,56 @@
 import { createBrowserRouter } from "react-router-dom";
 
 import { MainLayout } from "./MainLayout";
-
 import { HomePage } from "../modules/home/pages/HomePage";
 
-export const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <MainLayout />,
+import { ProtectedRoute } from "../modules/admin/components/ProtectedRoute";
+import { AdminLayout } from "../modules/admin/components/AdminLayout";
 
-    children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      
-    ],
-    
-  },
-],
+import { LoginPage } from "../modules/admin/pages/LoginPage";
+import { DashboardPage } from "../modules/admin/pages/DashboardPage";
+import ExperienciaPage from "../modules/admin/experiencia/pages/ExperienciaPage";
+
+export const router = createBrowserRouter(
+  [
+    // PORTAFOLIO PÚBLICO
+    {
+      path: "/",
+      element: <MainLayout />,
+      children: [
+        {
+          index: true,
+          element: <HomePage />,
+        },
+      ],
+    },
+
+    // LOGIN
+    {
+      path: "/admin/login",
+      element: <LoginPage />,
+    },
+
+    // CMS PROTEGIDO
+    {
+      path: "/admin",
+      element: <ProtectedRoute />,
+      children: [
+        {
+          element: <AdminLayout />,
+          children: [
+            {
+              index: true,
+              element: <DashboardPage />,
+            },
+            {
+              path: "experiencia",
+              element: <ExperienciaPage />,
+            },
+          ],
+        },
+      ],
+    },
+  ],
   {
     basename: "/portafolio",
   }

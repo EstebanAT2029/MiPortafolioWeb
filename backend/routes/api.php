@@ -69,9 +69,7 @@ return function (PDO $conexion, string $metodo, string $ruta): void {
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | EXPERIENCIA LABORAL - CREAR (SOLO ADMINISTRADOR)
-    |--------------------------------------------------------------------------
+        EXPERIENCIA LABORAL - CREAR (SOLO ADMINISTRADOR)
     */
 
     if ($metodo === 'POST' && $ruta === '/api/experiencia') {
