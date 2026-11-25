@@ -10,6 +10,7 @@ import { AdminLayout } from "../modules/admin/components/AdminLayout";
 import { LoginPage } from "../modules/admin/pages/LoginPage";
 import { DashboardPage } from "../modules/admin/pages/DashboardPage";
 import ExperienciaPage from "../modules/admin/experiencia/pages/ExperienciaPage";
+import PerfilPage from "../modules/admin/perfil/pages/PerfilPage";
 
 export const router = createBrowserRouter(
   [
@@ -42,6 +43,10 @@ export const router = createBrowserRouter(
             {
               index: true,
               element: <DashboardPage />,
+            },
+            {
+              path: "perfil",
+              element: <PerfilPage />,
             },
             {
               path: "experiencia",

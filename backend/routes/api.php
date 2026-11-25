@@ -44,7 +44,22 @@ return function (PDO $conexion, string $metodo, string $ruta): void {
         $controller->obtener();
         return;
     }
+    /*
+    |--------------------------------------------------------------------------
+    | PERFIL PROFESIONAL - ACTUALIZAR (SOLO ADMINISTRADOR)
+    |--------------------------------------------------------------------------
+    */
 
+    if ($metodo === 'PUT' && $ruta === '/api/perfil') {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new PerfilController($conexion);
+        $controller->actualizar();
+        return;
+    }
     /*
     |--------------------------------------------------------------------------
     | EXPERIENCIA LABORAL - CONSULTAS PÚBLICAS
