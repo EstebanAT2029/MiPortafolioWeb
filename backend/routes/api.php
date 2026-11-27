@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/Controllers/PerfilController.php';
 require_once __DIR__ . '/../app/Controllers/ExperienciaController.php';
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
 require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../app/Controllers/MultimediaController.php';
 
 return function (PDO $conexion, string $metodo, string $ruta): void {
 
@@ -42,6 +43,41 @@ return function (PDO $conexion, string $metodo, string $ruta): void {
     if ($metodo === 'GET' && $ruta === '/api/perfil') {
         $controller = new PerfilController($conexion);
         $controller->obtener();
+        return;
+    }
+    /*
+    |--------------------------------------------------------------------------
+    | MULTIMEDIA - FOTOGRAFÍA DEL PERFIL
+    |--------------------------------------------------------------------------
+    */
+
+    if ($metodo === 'POST' && $ruta === '/api/perfil/fotografia') {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new MultimediaController($conexion);
+        $controller->subirFotografia();
+        return;
+    }
+    if ($metodo === 'POST' && $ruta === '/api/perfil/portada') {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new MultimediaController($conexion);
+        $controller->subirPortada();
+        return;
+    }
+
+    if (
+        $metodo === 'GET' &&
+        preg_match('#^/api/media/perfil/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $ruta, $coincidencias)
+    ) {
+        $controller = new MultimediaController($conexion);
+        $controller->visualizarFotografia($coincidencias[1]);
         return;
     }
     /*

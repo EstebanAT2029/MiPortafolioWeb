@@ -69,4 +69,38 @@ class PerfilModel
             ':id' => $id
         ]);
     }
+    public function actualizarFotografia(int $id, string $ruta): bool
+    {
+        $sql = "
+            UPDATE perfil_profesional
+            SET fotografia = :fotografia,
+                fecha_actualizacion = NOW()
+            WHERE id = :id
+            AND estado = 'activo'
+        ";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        return $consulta->execute([
+            ':fotografia' => $ruta,
+            ':id' => $id
+        ]);
+    }
+    public function actualizarFotografiaPortada(int $id, string $ruta): bool
+    {
+        $sql = "
+            UPDATE perfil_profesional
+            SET fotografia_portada = :fotografia_portada,
+                fecha_actualizacion = NOW()
+            WHERE id = :id
+            AND estado = 'activo'
+        ";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        return $consulta->execute([
+            ':fotografia_portada' => $ruta,
+            ':id' => $id
+        ]);
+    }
 }
