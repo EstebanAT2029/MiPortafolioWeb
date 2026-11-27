@@ -7,6 +7,8 @@ require_once __DIR__ . '/../app/Controllers/ExperienciaController.php';
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
 require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../app/Controllers/MultimediaController.php';
+require_once __DIR__ . '/../app/Controllers/ProyectoController.php';
+require_once __DIR__ . '/../app/Controllers/ProyectoMultimediaController.php';
 
 return function (PDO $conexion, string $metodo, string $ruta): void {
 
@@ -177,7 +179,145 @@ return function (PDO $conexion, string $metodo, string $ruta): void {
         $controller->eliminar($id);
         return;
     }
+    /*
+    |--------------------------------------------------------------------------
+    | MULTIMEDIA DE PROYECTOS
+    |--------------------------------------------------------------------------
+    */
 
+    // Subir o reemplazar imagen principal
+    if (
+        $metodo === 'POST' &&
+        preg_match('#^/api/admin/proyectos/(\d+)/imagen-principal$#', $ruta, $coincidencias)
+    ) {
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoMultimediaController($conexion);
+        $controller->subirImagenPrincipal((int) $coincidencias[1]);
+        return;
+    }
+
+    // Subir imagen a la galería
+    if (
+        $metodo === 'POST' &&
+        preg_match('#^/api/admin/proyectos/(\d+)/galeria$#', $ruta, $coincidencias)
+    ) {
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoMultimediaController($conexion);
+        $controller->subirImagenGaleria((int) $coincidencias[1]);
+        return;
+    }
+
+    // Visualizar imagen principal
+    if (
+        $metodo === 'GET' &&
+        preg_match('#^/api/media/proyectos/principales/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $ruta, $coincidencias)
+    ) {
+        $controller = new ProyectoMultimediaController($conexion);
+        $controller->visualizarImagenPrincipal($coincidencias[1]);
+        return;
+    }
+
+    // Visualizar imagen de galería
+    if (
+        $metodo === 'GET' &&
+        preg_match('#^/api/media/proyectos/galeria/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $ruta, $coincidencias)
+    ) {
+        $controller = new ProyectoMultimediaController($conexion);
+        $controller->visualizarImagenGaleria($coincidencias[1]);
+        return;
+    }
+    /*
+    |--------------------------------------------------------------------------
+    | PROYECTOS - CONSULTAS PÚBLICAS
+    |--------------------------------------------------------------------------
+    */
+
+    if ($metodo === 'GET' && $ruta === '/api/proyectos') {
+        $controller = new ProyectoController($conexion);
+        $controller->listarPublicados();
+        return;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | PROYECTOS - ADMINISTRACIÓN
+    |--------------------------------------------------------------------------
+    */
+
+    // Listar todos los proyectos
+    if ($metodo === 'GET' && $ruta === '/api/admin/proyectos') {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoController($conexion);
+        $controller->listarTodos();
+        return;
+    }
+
+    // Obtener proyecto por ID
+    if (
+        $metodo === 'GET' &&
+        preg_match('#^/api/admin/proyectos/(\d+)$#', $ruta, $coincidencias)
+    ) {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoController($conexion);
+        $controller->obtener((int) $coincidencias[1]);
+        return;
+    }
+
+    // Registrar proyecto
+    if ($metodo === 'POST' && $ruta === '/api/admin/proyectos') {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoController($conexion);
+        $controller->crear();
+        return;
+    }
+
+    // Actualizar proyecto
+    if (
+        $metodo === 'PUT' &&
+        preg_match('#^/api/admin/proyectos/(\d+)$#', $ruta, $coincidencias)
+    ) {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoController($conexion);
+        $controller->actualizar((int) $coincidencias[1]);
+        return;
+    }
+
+    // Eliminar proyecto
+    if (
+        $metodo === 'DELETE' &&
+        preg_match('#^/api/admin/proyectos/(\d+)$#', $ruta, $coincidencias)
+    ) {
+
+        if (!AuthMiddleware::verificarAdministrador()) {
+            return;
+        }
+
+        $controller = new ProyectoController($conexion);
+        $controller->eliminar((int) $coincidencias[1]);
+        return;
+    }
     /*
     |--------------------------------------------------------------------------
     | RUTA NO ENCONTRADA

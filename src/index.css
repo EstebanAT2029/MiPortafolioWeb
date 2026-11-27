@@ -19,6 +19,39 @@ body {
 }
 
 /* =========================
+   FORMULARIOS - ESTILOS GLOBALES
+========================= */
+
+input,
+textarea,
+select {
+  color: #1e293b;
+  background-color: #ffffff;
+}
+
+/* Texto de ayuda dentro de los campos */
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+/* Opciones de los select */
+select option {
+  color: #1e293b;
+  background-color: #ffffff;
+}
+
+/* Campos deshabilitados */
+input:disabled,
+textarea:disabled,
+select:disabled {
+  color: #64748b;
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
+
+/* =========================
    CONTENEDOR GLOBAL
 ========================= */
 

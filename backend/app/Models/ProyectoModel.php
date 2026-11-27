@@ -61,8 +61,19 @@ class ProyectoModel
             ORDER BY orden ASC, fecha_creacion DESC
         ";
 
-        return $this->conexion->query($sql)->fetchAll();
+        $proyectos = $this->conexion->query($sql)->fetchAll();
+
+        foreach ($proyectos as &$proyecto) {
+            $proyecto['tecnologias'] = $this->obtenerTecnologias(
+                (int) $proyecto['id']
+            );
+        }
+
+        unset($proyecto);
+
+        return $proyectos;
     }
+
 
     /**
      * Obtener proyecto por ID con tecnologías e imágenes.
@@ -243,13 +254,12 @@ class ProyectoModel
             );
             $eliminacionTecnologias->execute([':id' => $id]);
 
-            $eliminacionImagenes = $this->conexion->prepare(
-                "DELETE FROM proyecto_imagenes WHERE proyecto_id = :id"
-            );
-            $eliminacionImagenes->execute([':id' => $id]);
-
             $this->guardarTecnologias($id, $datos['tecnologias']);
-            $this->guardarImagenes($id, $datos['imagenes']);
+
+            $this->sincronizarImagenes(
+                $id,
+                $datos['imagenes']
+            );
 
             $this->conexion->commit();
 
@@ -327,6 +337,100 @@ class ProyectoModel
                 ':descripcion' => $imagen['descripcion'] ?? null,
                 ':orden' => $imagen['orden'] ?? $orden
             ]);
+        }
+    }
+    /**
+     * Sincronizar imágenes sin eliminar registros existentes.
+     *
+     * Las imágenes con ID se actualizan.
+     * Las imágenes sin ID se registran como nuevas.
+     */
+    private function sincronizarImagenes(
+        int $proyectoId,
+        array $imagenes
+    ): void {
+
+        foreach ($imagenes as $orden => $imagen) {
+
+            $idImagen = isset($imagen['id'])
+                ? (int) $imagen['id']
+                : 0;
+
+            $ruta = trim((string) ($imagen['imagen'] ?? ''));
+
+            if ($ruta === '') {
+                continue;
+            }
+
+            $descripcion = trim(
+                (string) ($imagen['descripcion'] ?? '')
+            ) ?: null;
+
+            $ordenImagen = (int) ($imagen['orden'] ?? $orden);
+
+            // Actualizar imagen existente.
+            if ($idImagen > 0) {
+
+                $verificar = $this->conexion->prepare("
+                    SELECT id
+                    FROM proyecto_imagenes
+                    WHERE id = :id
+                    AND proyecto_id = :proyecto_id
+                    LIMIT 1
+                ");
+
+                $verificar->execute([
+                    ':id' => $idImagen,
+                    ':proyecto_id' => $proyectoId
+                ]);
+
+                if (!$verificar->fetch()) {
+                    throw new RuntimeException(
+                        'La imagen indicada no pertenece al proyecto.'
+                    );
+                }
+
+                $actualizar = $this->conexion->prepare("
+                    UPDATE proyecto_imagenes
+                    SET imagen = :imagen,
+                        descripcion = :descripcion,
+                        orden = :orden
+                    WHERE id = :id
+                    AND proyecto_id = :proyecto_id
+                ");
+
+                $actualizar->execute([
+                    ':imagen' => $ruta,
+                    ':descripcion' => $descripcion,
+                    ':orden' => $ordenImagen,
+                    ':id' => $idImagen,
+                    ':proyecto_id' => $proyectoId
+                ]);
+
+            } else {
+
+                // Registrar imagen nueva.
+                $insertar = $this->conexion->prepare("
+                    INSERT INTO proyecto_imagenes (
+                        proyecto_id,
+                        imagen,
+                        descripcion,
+                        orden
+                    ) VALUES (
+                        :proyecto_id,
+                        :imagen,
+                        :descripcion,
+                        :orden
+                    )
+                ");
+
+                $insertar->execute([
+                    ':proyecto_id' => $proyectoId,
+                    ':imagen' => $ruta,
+                    ':descripcion' => $descripcion,
+                    ':orden' => $ordenImagen
+                ]);
+            }
         }
     }
 

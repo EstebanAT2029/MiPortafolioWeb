@@ -11,6 +11,7 @@ import { LoginPage } from "../modules/admin/pages/LoginPage";
 import { DashboardPage } from "../modules/admin/pages/DashboardPage";
 import ExperienciaPage from "../modules/admin/experiencia/pages/ExperienciaPage";
 import PerfilPage from "../modules/admin/perfil/pages/PerfilPage";
+import ProyectosPage from "../modules/admin/proyectos/pages/ProyectosPage";
 
 export const router = createBrowserRouter(
   [
@@ -51,6 +52,10 @@ export const router = createBrowserRouter(
             {
               path: "experiencia",
               element: <ExperienciaPage />,
+            },
+            {
+              path: "proyectos",
+              element: <ProyectosPage />,
             },
           ],
         },
